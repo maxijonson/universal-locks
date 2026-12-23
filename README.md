@@ -179,7 +179,7 @@ The config file is `oxide/config/UniversalLocks.json` on Oxide and `carbon/confi
   "Version": {
     "Major": 1,
     "Minor": 0,
-    "Patch": 0
+    "Patch": 1
   }
 }
 ```

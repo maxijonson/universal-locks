@@ -7,6 +7,7 @@ public partial class UniversalLocks
         foreach (var entity in BaseNetworkable.serverEntities)
         {
             UpdateEntityLockableState(entity);
+            UpdateEntityLockPosition(entity);
         }
     }
 }

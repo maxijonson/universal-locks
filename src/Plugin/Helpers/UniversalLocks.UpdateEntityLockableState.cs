@@ -23,6 +23,5 @@ public partial class UniversalLocks
             storageContainer.isLockable = lockable;
         else
             ioContainer!.isLockable = lockable;
-        container.SendNetworkUpdate();
     }
 }

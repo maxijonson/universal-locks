@@ -10,7 +10,7 @@ using UnityEngine;
 //UniversalLocks created with PluginMerge v(1.0.15.0) by MJSU @ https://github.com/dassjosh/Plugin.Merge
 namespace Oxide.Plugins;
 
-[Info("Universal Locks", "MaxiJonson", "1.0.0")]
+[Info("Universal Locks", "MaxiJonson", "1.0.1")]
 [Description("Lock anything with a container")]
 public class UniversalLocks : RustPlugin
 {
@@ -48,6 +48,22 @@ public class UniversalLocks : RustPlugin
         PrintWarning("Config update completed!");
     }
 
+    private void RestoreEntityLockableState(BaseNetworkable entity)
+    {
+        if (entity is StorageContainer storageContainer && storageContainer.OwnerID != 0)
+        {
+            var prefab = storageContainer.LookupPrefab<StorageContainer>();
+            if (prefab != null)
+                storageContainer.isLockable = prefab.isLockable;
+        }
+        else if (entity is ContainerIOEntity ioContainer && ioContainer.OwnerID != 0)
+        {
+            var prefab = ioContainer.LookupPrefab<ContainerIOEntity>();
+            if (prefab != null)
+                ioContainer.isLockable = prefab.isLockable;
+        }
+    }
+
     private void UpdateEntityLockableState(BaseNetworkable entity)
     {
         var storageContainer = entity as StorageContainer;
@@ -68,7 +84,6 @@ public class UniversalLocks : RustPlugin
             storageContainer.isLockable = lockable;
         else
             ioContainer!.isLockable = lockable;
-        container.SendNetworkUpdate();
     }
 
     private void UpdateEntityLockPosition(BaseNetworkable entity)
@@ -86,6 +101,12 @@ public class UniversalLocks : RustPlugin
         if (Configuration.LockConfiguration.ContainsKey(shortName))
         {
             var lockConfig = Configuration.LockConfiguration[shortName];
+            if (
+                entity.transform.localPosition == lockConfig.Position
+                && entity.transform.localRotation == lockConfig.Rotation
+            )
+                return;
+
             entity.transform.localPosition = lockConfig.Position;
             entity.transform.localRotation = lockConfig.Rotation;
             entity.SendNetworkUpdate();
@@ -108,6 +129,15 @@ public class UniversalLocks : RustPlugin
         foreach (var entity in BaseNetworkable.serverEntities)
         {
             UpdateEntityLockableState(entity);
+            UpdateEntityLockPosition(entity);
+        }
+    }
+
+    private void Unload()
+    {
+        foreach (var entity in BaseNetworkable.serverEntities)
+        {
+            RestoreEntityLockableState(entity);
         }
     }
 

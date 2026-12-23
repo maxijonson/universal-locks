@@ -17,6 +17,12 @@ public partial class UniversalLocks
         if (Configuration.LockConfiguration.ContainsKey(shortName))
         {
             var lockConfig = Configuration.LockConfiguration[shortName];
+            if (
+                entity.transform.localPosition == lockConfig.Position
+                && entity.transform.localRotation == lockConfig.Rotation
+            )
+                return;
+
             entity.transform.localPosition = lockConfig.Position;
             entity.transform.localRotation = lockConfig.Rotation;
             entity.SendNetworkUpdate();
